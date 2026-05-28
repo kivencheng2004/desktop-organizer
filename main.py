@@ -245,26 +245,6 @@ class DeskCleanupApp(QMainWindow):
         minimize_btn.clicked.connect(self.hide)
         title_bar_layout.addWidget(minimize_btn)
 
-        # 关闭按钮
-        close_btn = QPushButton("✕")
-        close_btn.setStyleSheet("""
-            QPushButton {
-                background-color: transparent;
-                color: white;
-                border: none;
-                font-size: 16px;
-                padding: 0px;
-                width: 30px;
-                height: 25px;
-            }
-            QPushButton:hover {
-                background-color: #e74c3c;
-                border-radius: 4px;
-            }
-        """)
-        close_btn.clicked.connect(self.quit_app)
-        title_bar_layout.addWidget(close_btn)
-
         layout.addWidget(title_bar)
 
         # 内容区域

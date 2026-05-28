@@ -7,6 +7,15 @@ import winreg
 from pathlib import Path
 
 
+def get_vbs_path():
+    """获取静默启动VBS脚本的路径"""
+    if getattr(sys, 'frozen', False):
+        # 打包后的exe同级目录下的silent_start.vbs
+        return os.path.join(os.path.dirname(sys.executable), 'silent_start.vbs')
+    else:
+        return os.path.join(os.path.dirname(os.path.abspath(__file__)), 'silent_start.vbs')
+
+
 def get_exe_path():
     """获取当前执行文件的路径"""
     if getattr(sys, 'frozen', False):
@@ -18,7 +27,7 @@ def get_exe_path():
 
 
 def add_to_startup():
-    """添加到开机自启动"""
+    """添加到开机自启动（使用VBS静默启动）"""
     try:
         key = winreg.OpenKey(
             winreg.HKEY_CURRENT_USER,
@@ -27,8 +36,10 @@ def add_to_startup():
             winreg.KEY_SET_VALUE
         )
 
-        exe_path = get_exe_path()
-        winreg.SetValueEx(key, "DeskCleanup", 0, winreg.REG_SZ, exe_path)
+        # 使用VBS脚本静默启动，避免弹出终端窗口
+        vbs_path = get_vbs_path()
+        startup_cmd = f'wscript.exe "{vbs_path}"'
+        winreg.SetValueEx(key, "DeskCleanup", 0, winreg.REG_SZ, startup_cmd)
         winreg.CloseKey(key)
 
         return True, "已成功添加到开机自启动"
